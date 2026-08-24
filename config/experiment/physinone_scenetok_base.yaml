@@ -1,0 +1,109 @@
+# @package _global_
+
+defaults:
+  - override /dataset: physinone
+  - override /dataset/view_sampler: bounded
+  - override /model/scheduler: rf
+  - override /model/denoiser: lightningdit_L_1
+  - override /model/autoencoders/context: va
+  - override /model/autoencoders/target: video_dc
+  - override /model/compressor: mv_B1
+  - override /model/compressor/camera: ray
+  - override /model/compressor/camera/embedding: lvsm
+  - override /model/denoiser/camera: ray
+  - override /model/denoiser/camera/embedding: lvsm
+  - _self_
+
+dataset:
+  # Override on the command line: dataset.root=/path/to/PhysInOne
+  root: null
+
+data_loader:
+  train:
+    batch_size: 2
+  val:
+    standard:
+      batch_size: 1
+
+freeze:
+  autoencoder: true
+  # Experiments only train their small adapters plus the renderer.
+  compressor: true
+  denoiser: false
+
+model:
+  mask_guided_dynamic_scene:
+    enabled: false
+  region_loss:
+    enabled: false
+
+  scheduler:
+    sampling_type: random_chunked_uniform
+    num_inference_steps: 25
+    kwargs:
+      weighting: shifted
+      timestep_shift: 4
+
+  denoiser:
+    ckpt_path: checkpoints/va-videodc_re10k.ckpt
+    load_strict: false
+    input_shape: [8, 8]
+    gradient_checkpointing: true
+    num_target_split: 1
+    scene_time_conditioning: false
+    scene_time_num_frequencies: 8
+    scene_time_zero_init: true
+    camera:
+      input_shape: [128, 128]
+      embedding:
+        patch_size: 16
+        in_channels: 24
+    kwargs:
+      use_rope_3d: true
+      in_channels: 128
+
+  compressor:
+    ckpt_path: checkpoints/va-videodc_re10k.ckpt
+    load_strict: false
+    input_shape: [16, 16]
+    num_scene_tokens: 1024
+    token_dim: 64
+    gradient_checkpointing: true
+    causal_self_atten: false
+    camera_conditioning: adaLN
+    scene_token_projection: kl
+    kl_weights: [0.0, 0.0]
+    camera:
+      input_shape: [128, 128]
+      embedding:
+        patch_size: 16
+    kwargs:
+      use_rope_2d: true
+      use_rope_3d: false
+      patch_size: 2
+
+trainer:
+  max_steps: 200_000
+  val_check_interval: 2500
+  accumulate_grad_batches: 8
+  gradient_clip_val: 0.01
+  precision: bf16-mixed
+
+optimizer:
+  name: AdamW
+  lr: 1.0e-5
+  scale_lr: false
+  milestones: [2000]
+  scheduler:
+    - name: LinearLR
+      frequency: 1
+      interval: step
+      kwargs:
+        start_factor: 5.e-4
+        total_iters: 2000
+    - name: MultiStepLR
+      frequency: 1
+      interval: step
+      kwargs:
+        milestones: [100000, 160000]
+        gamma: 0.5

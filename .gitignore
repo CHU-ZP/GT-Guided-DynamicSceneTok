@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Environments and local configuration
+.venv/
+.env
+.env.*
+!.env.example
+.python-version.local
+
+# Test and editor state
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+.idea/
+.vscode/
+
+# Training artifacts
+/outputs/
+/results/
+/checkpoints/
+/jobs/
+/job_outputs/
+/wandb/
+/lightning_logs/
+/runs/
+*.ckpt
+*.safetensors
+*.pth
+*.pt
+*.bin
+
+# Local datasets and generated media
+/data/
+/dataset/
+/datasets/
+/generated/
+*.log
+*.out
+*.mp4
+*.gif

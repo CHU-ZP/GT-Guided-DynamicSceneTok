@@ -1,0 +1,10 @@
+
+defaults:
+  - dataset: va_re10k
+  - _self_
+
+stage: train
+index:  0
+size: null
+output_dir: ""
+flip:  False

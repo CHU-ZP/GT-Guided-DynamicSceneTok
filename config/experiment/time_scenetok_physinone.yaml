@@ -1,0 +1,17 @@
+# @package _global_
+
+# Required baseline: the same PhysInOne sampling and renderer time condition,
+# but one monolithic SceneTok bank and no GT-mask static/dynamic split.
+defaults:
+  - physinone_scenetok_base
+  - _self_
+
+model:
+  # Add physical time to the context features and target renderer while
+  # preserving one monolithic 1024-token bank.
+  compressor:
+    scene_time_conditioning: true
+    scene_time_num_frequencies: 8
+    scene_time_zero_init: true
+  denoiser:
+    scene_time_conditioning: true

@@ -1,0 +1,96 @@
+[project]
+name = "dynamic-scenetok"
+version = "0.1.0"
+description = "Compact static/dynamic scene-token experiments built on SceneTok"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "accelerate",
+    "clean-fid",
+    "colorama",
+    "dacite",
+    "diffusers",
+    "einops",
+    "fairscale",
+    "huggingface-hub",
+    "hydra-core",
+    "imageio",
+    "imageio-ffmpeg",
+    "jaxtyping",
+    "lightning",
+    "lpips",
+    "matplotlib",
+    "moviepy",
+    "ninja",
+    "numpy",
+    "omegaconf",
+    "packaging",
+    "pillow",
+    "psutil",
+    "requests",
+    "rotary-embedding-torch",
+    "safetensors",
+    "scikit-image",
+    "scikit-learn",
+    "scipy",
+    "tensorboard",
+    "timm==1.0.15",
+    "torch==2.5.1",
+    "torchaudio==2.5.1",
+    "torchmetrics",
+    "torchvision==0.20.1",
+    "tqdm",
+    "transformers",
+    "wandb",
+]
+
+[project.optional-dependencies]
+flash-attn = ["flash-attn>=2.7,<3"]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "ruff",
+]
+notebook = [
+    "ipykernel",
+    "ipython",
+    "jupyterlab",
+    "matplotlib-inline",
+]
+
+[tool.uv]
+package = false
+default-groups = ["dev"]
+environments = [
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu121" }
+torchaudio = { index = "pytorch-cu121" }
+torchvision = { index = "pytorch-cu121" }
+
+[[tool.uv.index]]
+name = "pytorch-cu121"
+url = "https://download.pytorch.org/whl/cu121"
+explicit = true
+
+[tool.uv.extra-build-dependencies]
+flash-attn = [
+    { requirement = "torch", match-runtime = true },
+    "ninja",
+    "packaging",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E9", "F63", "F7", "F82"]
+ignore = ["F722"]

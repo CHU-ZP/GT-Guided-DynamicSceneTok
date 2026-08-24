@@ -1,0 +1,13 @@
+# @package _global_
+
+# Matched baseline for GT-guided DynamicSceneTok: monolithic tokens with the
+# same physical-time conditioning and foreground/background-balanced loss.
+defaults:
+  - time_scenetok_physinone
+  - _self_
+
+model:
+  region_loss:
+    enabled: true
+    background_weight: 1.0
+    foreground_weight: 2.0

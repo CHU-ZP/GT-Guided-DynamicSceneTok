@@ -1,40 +1,44 @@
-# Dynamic SceneTok
+# GT-Guided DynamicSceneTok
 
-## 环境
+## Environment
 
-要求：Linux、Python 3.11、CUDA 12.1 兼容驱动。
+Requirements: Linux, Python 3.11, and a CUDA 12.1-compatible driver.
 
 ```bash
 uv sync --locked
 ```
 
-需要 FlashAttention 时：
+To install FlashAttention:
 
 ```bash
 uv sync --locked --extra flash-attn
 ```
 
-## 数据与权重
+## Data and checkpoints
 
-将预训练权重放入 `checkpoints/`。数据路径通过 Hydra 参数传入，例如：
+Place pretrained weights in `checkpoints/`. Pass dataset paths through Hydra:
 
 ```bash
 dataset.root=/path/to/dataset
 ```
 
-PhysInOne 数据的目录要求见 [docs/DYNAMIC_SCENETOK.md](docs/DYNAMIC_SCENETOK.md)。
+See [docs/DYNAMIC_SCENETOK.md](docs/DYNAMIC_SCENETOK.md) for the PhysInOne
+directory layout.
 
-## 训练
+## Training
 
-SceneTok：
+SceneTok:
 
 ```bash
-bash scripts/train.sh scenetok <experiment> [Hydra 参数...]
+bash scripts/train.sh scenetok <experiment> [Hydra overrides...]
 ```
 
-示例：
+PhysInOne experiments:
 
 ```bash
+bash scripts/train.sh scenetok physinone_scenetok_base \
+  dataset.root=/path/to/PhysInOne
+
 bash scripts/train.sh scenetok time_scenetok_physinone \
   dataset.root=/path/to/PhysInOne
 
@@ -45,19 +49,19 @@ bash scripts/train.sh scenetok gt_guided_dynamic_scenetok_physinone \
   dataset.root=/path/to/PhysInOne
 ```
 
-SceneGen：
+SceneGen:
 
 ```bash
-bash scripts/train.sh scenegen <experiment> [Hydra 参数...]
+bash scripts/train.sh scenegen <experiment> [Hydra overrides...]
 ```
 
-多 GPU 示例：
+Multi-GPU example:
 
 ```bash
 DEVICES=4 NUM_NODES=1 bash scripts/train.sh scenetok <experiment>
 ```
 
-## 测试与推理
+## Testing and inference
 
 ```bash
 uv run --locked python -m src.main \
@@ -68,9 +72,10 @@ uv run --locked python -m src.main \
   logger.activated=false
 ```
 
-SceneGen 使用 `src.main_scene`，并将最后一项改为 `wandb.activated=false`。
+For SceneGen, use `src.main_scene` and replace the final override with
+`wandb.activated=false`.
 
-## 数据预处理
+## Preprocessing
 
 ```bash
 bash scripts/preprocess_dataset.sh \
@@ -83,13 +88,13 @@ bash scripts/preprocess_dataset.sh \
 ## SLURM
 
 ```bash
-bash scripts/submit_slurm.sh scenetok <experiment> [Hydra 参数...]
-bash scripts/submit_slurm.sh scenegen <experiment> [Hydra 参数...]
+bash scripts/submit_slurm.sh scenetok <experiment> [Hydra overrides...]
+bash scripts/submit_slurm.sh scenegen <experiment> [Hydra overrides...]
 ```
 
-设置 `DRY_RUN=1` 可只生成任务脚本。
+Set `DRY_RUN=1` to generate the job script without submitting it.
 
-## 检查
+## Checks
 
 ```bash
 uv lock --check
